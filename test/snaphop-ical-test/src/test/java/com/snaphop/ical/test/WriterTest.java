@@ -309,7 +309,20 @@ class WriterTest {
     var event = IcalEvent.builder("noon", start).recurrence(IcalRecurrence.parse("FREQ=DAILY")).build();
     var text = IcalWriter.builder().stamp(Instant.EPOCH).build().write(List.of(event));
     if (zone.normalized().equals(ZoneOffset.UTC)) {
-      assertTrue(text.contains("DTSTART:20250101T120000Z"), text);
+      assertEquals("""
+          BEGIN:VCALENDAR
+          VERSION:2.0
+          PRODID:-//SnapHop//snaphop-ical//EN
+          CALSCALE:GREGORIAN
+          BEGIN:VEVENT
+          UID:noon
+          DTSTAMP:19700101T000000Z
+          DTSTART:20250101T120000Z
+          DTEND:20250101T120000Z
+          RRULE:FREQ=DAILY
+          END:VEVENT
+          END:VCALENDAR
+          """, text.replace("\r\n", "\n"));
       return;
     }
     var renamed = text.replace("TZID:" + id + "\r\n", "TZID:" + id + " copy\r\n").replace("TZID=" + id + ":", "TZID=" + id + " copy:");

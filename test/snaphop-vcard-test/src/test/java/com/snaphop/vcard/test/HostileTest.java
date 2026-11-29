@@ -314,7 +314,10 @@ class HostileTest {
       }
     } catch (VcardParseException e) {
       assertTrue(PROBLEM.matcher(e.problem()).matches(), () -> "A problem not in the reader's words: " + e.problem());
-      if (mode == VcardReader.Mode.LAX) assertTrue(e.problem().startsWith("Not vCard"), e::getMessage);
+      if (mode == VcardReader.Mode.LAX) {
+        assertTrue(List.of("Not vCard: the text is empty", "Not vCard: the text should start with BEGIN:VCARD").contains(e.problem()),
+            () -> "LAX refused for a reason other than not being vCard: " + e.getMessage());
+      }
     } catch (RuntimeException | StackOverflowError e) {
       fail("Threw " + e + " on:\n" + new String(text, StandardCharsets.UTF_8), e);
     }
